@@ -1,11 +1,11 @@
 // Model calls. Two providers, chosen by model id: names starting with
 // gpt/chatgpt/o go to the OpenAI API, everything else to Anthropic.
 //
-// Credential resolution (per provider): environment first (the Anthropic
-// SDK also honors `ant auth login` profiles), then the macOS Keychain
-// items "anthropic-api-key" / "openai-api-key". A keychain value stays
-// inside this process — passed straight to the client, never printed,
-// logged, or written anywhere.
+// Credential resolution: Anthropic takes the environment first (the SDK
+// also honors `ant auth login` profiles), then the macOS Keychain item
+// "anthropic-api-key". A keychain value stays inside this process — passed
+// straight to the client, never printed, logged, or written anywhere.
+// OpenAI is environment only (OPENAI_API_KEY); no keychain item is read.
 
 import { execFileSync } from "node:child_process"
 import Anthropic from "@anthropic-ai/sdk"
@@ -37,11 +37,9 @@ function anthropic() {
 
 let openAiKey
 function openAiApiKey() {
-  openAiKey ??= process.env.OPENAI_API_KEY || keychainItem("openai-api-key")
+  openAiKey ??= process.env.OPENAI_API_KEY
   if (!openAiKey) {
-    throw new Error(
-      'no OpenAI credentials: set OPENAI_API_KEY or add a keychain item named "openai-api-key"',
-    )
+    throw new Error("no OpenAI credentials: set OPENAI_API_KEY to run an OpenAI model")
   }
   return openAiKey
 }
